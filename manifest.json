@@ -20,7 +20,7 @@
   },
   "sources": [
     {
-      "repo": "https://github.com",
+      "repo": "https://github.com/python/cpython",
       "include_paths": ["Python", "Objects", "Include", "Modules"],
       "extra_ignore": ["Py_INCREF", "Py_DECREF", "Py_XDECREF", "Py_RETURN_NONE", "PyObject"],
       "milestones": [
