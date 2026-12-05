@@ -88,13 +88,32 @@ def resolve_ext_rule(ext, lang_rules, extra_ignore=None):
     return merged_ignore, line_com, block_com
 
 def strip_comments_and_strings(text, line_com, block_com):
-    parts = [r'"(?:\\.|[^"\\])*"', r"'(?:\\.|[^'\\])*'"]
-    if line_com:
-        parts.append(re.escape(line_com) + r'.*?$')
-    if block_com and len(block_com) == 2:
-        parts.append(re.escape(block_com[0]) + r'[\s\S]*?' + re.escape(block_com[1]))
-    rx = re.compile("|".join(parts), re.MULTILINE)
-    return rx.sub(lambda m: "\n" * m.group(0).count("\n"), text)
+    out, i, n = [], 0, len(text)
+    b0, b1 = (block_com[0], block_com[1]) if (block_com and len(block_com) == 2) else ("", "")
+    while i < n:
+        if b0 and text.startswith(b0, i):
+            end = text.find(b1, i + len(b0))
+            if end == -1: end = n
+            else: end += len(b1)
+            out.append("\n" * text[i:end].count("\n"))
+            i = end
+        elif line_com and text.startswith(line_com, i):
+            end = text.find("\n", i)
+            if end == -1: end = n
+            i = end
+        elif text[i] in ('"', "'"):
+            q = text[i]
+            i += 1
+            while i < n and text[i] != q:
+                if text[i] == "\\": i += 1
+                elif text[i] == "\n": out.append("\n")
+                i += 1
+            i += 1
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
 
 def apply_file_rules(rel_path, allow_exts, deny_dirs, include_prefixes):
     parts = set(Path(rel_path).parts[:-1])
@@ -138,7 +157,8 @@ def forge_atlas(manifest_path="manifest.json", out_dir="."):
             tag, slug = ms["tag"], ms["slug"]
             clone_path = work_dir / slug
             print(f"[Forge] Shallow blobless clone: {repo_url} @ {tag} -> {slug}")
-            run_cmd(["git", "clone", "--depth", "1", "--filter=blob:none", "--single-branch", "--branch", tag, repo_url, str(clone_path)])
+            run_cmd(["git", "clone", "--depth", "1", "--single-branch", "--branch", tag, repo_url, str(clone_path)])
+
 
             collected = []
             for root, dirs, files in os.walk(clone_path):
