@@ -1,0 +1,33 @@
+{
+  "title": "Atlas Forge Benchmark: CPython Multi-Era Explorer",
+  "max_files_per_milestone": 350,
+  "max_total_mb": 650,
+  "max_total_files": 3500,
+  "max_single_file_kb": 450,
+  "allow_ext": [".c", ".h", ".py"],
+  "deny_dir": [".git", "Lib", "test", "tests", "Doc", "Tools", "Misc", "PC", "PCbuild", "Mac"],
+  "lang_rules": {
+    ".c": {
+      "line_comment": "//",
+      "block_comment": ["/*", "*/"],
+      "ignore": ["int", "void", "char", "return", "const", "static", "struct", "enum", "union", "typedef", "extern", "inline", "sizeof", "if", "else", "for", "while", "do", "switch", "case", "break", "continue", "default", "goto", "unsigned", "signed", "long", "short", "float", "double", "bool", "true", "false", "NULL", "include", "define", "ifdef", "ifndef", "endif", "defined"]
+    },
+    ".h": { "inherits": ".c" },
+    ".py": {
+      "line_comment": "#",
+      "ignore": ["def", "class", "return", "import", "from", "as", "if", "elif", "else", "for", "while", "break", "continue", "pass", "raise", "try", "except", "finally", "with", "in", "is", "not", "and", "or", "lambda", "yield", "async", "await", "None", "True", "False", "self", "cls"]
+    }
+  },
+  "sources": [
+    {
+      "repo": "https://github.com",
+      "include_paths": ["Python", "Objects", "Include", "Modules"],
+      "extra_ignore": ["Py_INCREF", "Py_DECREF", "Py_XDECREF", "Py_RETURN_NONE", "PyObject"],
+      "milestones": [
+        { "tag": "v2.7.18", "slug": "forge-cpython-v2.7.18" },
+        { "tag": "v3.9.0",  "slug": "forge-cpython-v3.9.0" },
+        { "tag": "v3.15.2", "slug": "forge-cpython-v3.15.2" }
+      ]
+    }
+  ]
+}
