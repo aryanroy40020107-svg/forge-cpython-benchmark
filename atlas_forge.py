@@ -287,7 +287,12 @@ async function fvRefresh(){const db=await fvOpenDB();const items=await new Promi
             esc = html.escape(line)
             def repl(m):
                 w = m.group(1)
-                return f'<a class="sym" href="#sym-{w}" data-sym="{w}">{w}</a>' if w in local_syms else w
+                if w not in local_syms:
+                    return w
+                defs = xref[w]["defs"]
+                tgt = defs[0] if defs else {"file": fid, "line": local_syms[w]}
+                return f'<a class="sym" href="{rel_root}{tgt["file"]}.html#L{tgt["line"]}" data-sym="{w}">{w}</a>'
+
             linked = TOKEN_RE.sub(repl, esc)
             rendered_lines.append(f'<div class="line" id="L{idx}"><a class="ln" href="#L{idx}">{idx}</a><span>{linked}</span></div>')
 
