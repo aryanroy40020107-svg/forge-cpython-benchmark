@@ -203,7 +203,7 @@ def forge_atlas(manifest_path="manifest.json", out_dir="."):
 
     out_root = Path(out_dir)
     xref_payload = f"window.XREF_INDEX = {json.dumps(xref)};\n"
-    while len(xref_payload.encode("utf-8")) > max_xref_bytes and xref:
+    
     while len(xref_payload.encode("utf-8")) > max_xref_bytes and xref:
         # Prune highest-frequency symbols first if xref exceeds budget
         noisiest = max(xref.keys(), key=lambda k: len(xref[k]["defs"]) + len(xref[k]["refs"]))
