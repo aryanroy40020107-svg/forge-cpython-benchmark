@@ -326,16 +326,31 @@ async function fvRefresh(){const db=await fvOpenDB();const items=await new Promi
         emitted_files[fid] = info
 
     Path(out_root / "xref_index.js").write_text(xref_payload, encoding="utf-8")
-    links_html = "\n".join(f'<li><a href="{info["url"]}" style="color:#58a6ff;text-decoration:none;">{html.escape(fid)}</a></li>' for fid, info in sorted(emitted_files.items()))
+    by_slug = defaultdict(list)
+    for fid, info in sorted(emitted_files.items()):
+        by_slug[fid.split("/", 1)[0]].append((fid, info))
+
+    ms_links = []
+    for slug, items in sorted(by_slug.items()):
+        sub_links = "\n".join(f'<li><a href="{info["url"].split("/", 1)[1]}" style="color:#58a6ff;text-decoration:none;">{html.escape(fid)}</a></li>' for fid, info in items)
+        Path(out_root / slug / "index.html").write_text(
+            f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{html.escape(slug)}</title></head>'
+            f'<body style="background:#0d1117;color:#c9d1d9;font-family:sans-serif;padding:20px;">'
+            f'<a href="../index.html" style="color:#3fb950;">&larr; All Milestones</a><h1>{html.escape(slug)} ({len(items)} files)</h1><ul>{sub_links}</ul></body></html>',
+            encoding="utf-8"
+        )
+        ms_links.append(f'<li><a href="{slug}/index.html" style="color:#58a6ff;font-weight:bold;text-decoration:none;">{html.escape(slug)} ({len(items)} files)</a></li>')
+
     Path(out_root / "index.html").write_text(
         f'<!DOCTYPE html><html><head><meta charset="utf-8"><title>{html.escape(cfg.get("title", "Architecture Explorer"))}</title>'
         f'<script src="xref_index.js"></script></head><body style="background:#0d1117;color:#c9d1d9;font-family:sans-serif;padding:20px;">'
         f'<div style="display:flex;justify-content:space-between;align-items:center;"><h1>{html.escape(cfg.get("title", "Architecture Explorer"))}</h1>'
         f'<button onclick="document.getElementById(\'forge-vault-drawer\').style.display=\'block\';fvRefresh();" style="background:#21262d;color:#a371f7;border:1px solid #a371f7;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:bold;">🔐 Open Local AES-GCM PDF Vault</button></div>'
         f'<p>Indexed {len(emitted_files)} files &amp; {len(xref)} symbols ({emitted_bytes / (1024 * 1024):.1f} MB) in {time.time() - t0:.1f}s.</p>'
-        f'<ul style="line-height:1.7;">{links_html}</ul>{VAULT_WIDGET_HTML}</body></html>',
+        f'<ul style="line-height:1.9;">' + "\n".join(ms_links) + f'</ul>{VAULT_WIDGET_HTML}</body></html>',
         encoding="utf-8"
     )
+
     shutil.rmtree(work_dir, ignore_errors=True)
     print(f"[Forge] Done! {len(emitted_files)} files, {len(xref)} symbols, {emitted_bytes / (1024 * 1024):.1f} MB in {time.time() - t0:.1f}s.")
 
